@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171717">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BARBER CLUB">
+<link rel="manifest" href="manifest.json">
+<title>BARBER CLUB</title>
+<style>
+:root{--ink:#171717;--gold:#d5a64a;--paper:#f5f1e9;--muted:#777}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
+header{height:60px;background:var(--ink);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:3}
+.brand{font-weight:900;letter-spacing:2px}.gold{color:var(--gold)}
+main{max-width:680px;margin:auto;padding:18px}
+.hero{background:var(--ink);color:white;border-radius:22px;padding:24px;margin-bottom:24px}
+.hero h1{font-size:30px;line-height:1.12;margin:0 0 12px;font-weight:900}.hero p{color:#ccc}
+button{border:0;border-radius:12px;padding:13px 17px;font-weight:800;cursor:pointer}
+.primary{background:var(--gold);color:var(--ink)}.dark{background:var(--ink);color:white;width:100%;padding:16px}
+h2{font-size:21px;margin:20px 0 12px}.muted{color:var(--muted);font-size:14px}
+.tile,.panel{background:white;border-radius:16px;padding:15px;margin:9px 0;display:flex;align-items:center;gap:12px}
+.tile .symbol{width:42px;height:42px;border-radius:12px;background:#f5ead4;display:grid;place-items:center;font-size:21px}
+.tile .grow{flex:1}.tile b{display:block}.price{font-weight:800;white-space:nowrap}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--ink);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:4}
+nav button{background:none;color:#ddd;padding:8px 13px;font-size:12px}nav button.active{color:var(--gold)}
+.page{display:none}.page.active{display:block}
+label{display:block;font-size:11px;font-weight:800;letter-spacing:1px;margin:17px 0 7px}
+input,select{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;background:white;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:white;border:1px solid #ddd;color:var(--ink);padding:10px 13px}.chip.selected{background:#f2dfb9;border-color:var(--gold)}
+.note{font-size:12px;color:#777;line-height:1.45}.center{text-align:center}.avatar{width:76px;height:76px;border-radius:50%;background:var(--ink);color:var(--gold);display:grid;place-items:center;font-size:34px;margin:8px auto 14px}
+</style>
+</head>
+<body>
+<header><div class="brand">BARBER <span class="gold">CLUB</span></div><div>✂</div></header>
+<main>
+<section id="home" class="page active">
+ <div class="hero"><h1>ТВОЙ СТИЛЬ.<br>ТВОИ ПРАВИЛА.</h1><p>Место, где детали имеют значение.</p><button class="primary" onclick="show('booking')">ЗАПИСАТЬСЯ</button></div>
+ <h2>Популярные услуги</h2><div id="homeServices"></div>
+ <h2>Почему выбирают нас</h2>
+ <div class="tile"><div class="symbol">✦</div><div><b>Опытные мастера</b><span class="muted">Внимание к форме и деталям</span></div></div>
+ <div class="tile"><div class="symbol">◷</div><div><b>Удобная запись</b><span class="muted">Выбирайте время онлайн</span></div></div>
+ <div class="tile"><div class="symbol">☕</div><div><b>Комфортная атмосфера</b><span class="muted">Сервис без спешки</span></div></div>
+ <div class="panel" style="display:block"><b>МЫ ОТКРЫТЫ</b><p>Пн–Вс: 10:00–21:00<br>ул. Центральная, 15<br>+7 (900) 123-45-67</p></div>
+</section>
+<section id="booking" class="page">
+ <h2>Онлайн-запись</h2><p class="muted">Выберите услугу, дату и удобное время.</p>
+ <label>УСЛУГА</label><select id="service"></select>
+ <label>ДАТА</label><div class="chips" id="dates"></div>
+ <label>ВРЕМЯ</label><div class="chips" id="times"></div>
+ <label>ВАШЕ ИМЯ</label><input id="clientName" placeholder="Как к вам обращаться">
+ <label>ТЕЛЕФОН</label><input id="phone" type="tel" placeholder="+7 ___ ___-__-__">
+ <p id="total" style="font-weight:800;margin-top:18px"></p>
+ <button class="dark" onclick="book()">ПОДТВЕРДИТЬ ЗАПИСЬ</button>
+ <p class="note">Демонстрационная версия: запись сохраняется на этом устройстве. Она не отправляется в реальный барбершоп.</p>
+</section>
+<section id="profile" class="page">
+ <div class="center"><div class="avatar">♙</div><h2>Личный кабинет</h2></div>
+ <h2>Моя запись</h2><div class="panel" id="appointment" style="display:block">У вас пока нет активных записей.</div>
+ <div class="tile"><div class="symbol">🎁</div><div><b>Бонусная программа</b><span class="muted">Скоро здесь появятся ваши бонусы</span></div></div>
+ <div class="tile"><div class="symbol">⚙</div><div><b>Настройки</b><span class="muted">Управление профилем</span></div></div>
+</section>
+</main>
+<nav>
+ <button class="active" data-page="home" onclick="show('home')">⌂<br>Главная</button>
+ <button data-page="booking" onclick="show('booking')">▦<br>Запись</button>
+ <button data-page="profile" onclick="show('profile')">♙<br>Профиль</button>
+</nav>
+<script>
+const services=[
+{name:'Мужская стрижка',desc:'Подбор формы и укладка',duration:'45 мин',price:1200},
+{name:'Стрижка машинкой',desc:'Одна или несколько насадок',duration:'30 мин',price:800},
+{name:'Моделирование бороды',desc:'Форма, контур и уход',duration:'30 мин',price:700},
+{name:'Стрижка + борода',desc:'Комплексный образ',duration:'75 мин',price:1700},
+{name:'Королевское бритьё',desc:'Горячее полотенце и уход',duration:'40 мин',price:1000}
+];
+let chosenDate='Сегодня',chosenTime='12:00';
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));}
+function serviceCards(){ $('homeServices').innerHTML=services.slice(0,3).map((s,i)=>`<div class="tile" onclick="selectService(${i});show('booking')"><div class="symbol">✂</div><div class="grow"><b>${s.name}</b><span class="muted">${s.duration}</span></div><span class="price">${s.price} ₽</span></div>`).join('');}
+function selectService(i){$('service').value=i;updateTotal();}
+$('service').innerHTML=services.map((s,i)=>`<option value="${i}">${s.name} — ${s.price} ₽</option>`).join('');
+$('service').addEventListener('change',updateTotal);
+function updateTotal(){const s=services[+$('service').value];$('total').textContent=`Итого: ${s.price} ₽ · ${s.duration}`;}
+function chips(id,values,selected,callback){$(id).innerHTML=values.map(v=>`<button class="chip ${v===selected?'selected':''}" onclick="window['${callback}']('${v}')">${v}</button>`).join('');}
+window.pickDate=v=>{chosenDate=v;chips('dates',['Сегодня','Завтра','Послезавтра'],chosenDate,'pickDate')};
+window.pickTime=v=>{chosenTime=v;chips('times',['10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'],chosenTime,'pickTime')};
+function book(){const s=services[+$('service').value],name=$('clientName').value.trim(),phone=$('phone').value.trim();if(!name||!phone){alert('Заполните имя и телефон.');return;}const a={service:s.name,price:s.price,date:chosenDate,time:chosenTime,name,phone};localStorage.setItem('barberAppointment',JSON.stringify(a));renderAppointment();alert(`Вы записаны!\\n${s.name}\\n${chosenDate} в ${chosenTime}`);show('profile');}
+function renderAppointment(){const raw=localStorage.getItem('barberAppointment');if(!raw)return;const a=JSON.parse(raw);$('appointment').innerHTML=`<b>${a.service}</b><p>${a.date}, ${a.time}</p><p>${a.price} ₽</p><p class="muted">${a.name}</p>`;}
+chips('dates',['Сегодня','Завтра','Послезавтра'],chosenDate,'pickDate');chips('times',['10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'],chosenTime,'pickTime');serviceCards();updateTotal();renderAppointment();
+</script>
+</body></html>
